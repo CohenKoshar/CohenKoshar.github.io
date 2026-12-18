@@ -1,0 +1,147 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf4f5;
+    color: #192e39;
+    font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.page-width {
+    width: min(72rem, calc(100% - 2rem));
+    margin-inline: auto;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-block: 1.25rem;
+    font-weight: 650;
+}
+
+a {
+    color: #185969;
+    text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+    outline: 3px solid #b44423;
+    outline-offset: 4px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #173540;
+    color: #f5fbfc;
+}
+
+.hero-copy {
+    align-self: center;
+    padding: clamp(1.5rem, 5vw, 4.25rem);
+}
+
+h1, h2 {
+    margin: 0;
+    font-family: Georgia, serif;
+    line-height: 1.1;
+}
+
+h1 {
+    font-size: clamp(2rem, 6vw, 5rem);
+}
+
+h2 {
+    font-size: clamp(1.45rem, 3vw, 2.25rem);
+}
+
+.jump-link {
+    display: inline-block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.35rem;
+    background: #e2f4f4;
+    color: #173540;
+    font-weight: 650;
+}
+
+figure {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1024 / 720;
+    object-fit: cover;
+    flex: 1;
+}
+
+figcaption {
+    padding: 0.65rem 1rem;
+    font-size: 0.8rem;
+}
+
+figcaption a {
+    color: #e2f4f4;
+}
+
+.ride-guide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-block: 1rem;
+}
+
+.panel {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid #cbdcdf;
+    border-radius: 0.75rem;
+    background: #fff;
+    scroll-margin-top: 1rem;
+}
+
+.checklist {
+    padding-left: 1.4rem;
+}
+
+.checklist > li + li {
+    margin-top: 0.75rem;
+}
+
+.checklist ul {
+    padding-left: 1.25rem;
+}
+
+iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+}
+
+.video-frame iframe {
+    aspect-ratio: 16 / 9;
+}
+
+.dashboard-frame iframe {
+    height: clamp(32rem, 80vh, 55rem);
+}
+
+.source {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 680px) {
+    .hero, .ride-guide {
+        grid-template-columns: 1fr;
+    }
+}

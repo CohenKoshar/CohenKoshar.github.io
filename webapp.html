@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Match</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: #fff;
+      color: #212529;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.125rem;
+    }
+
+    main {
+      width: min(100%, 27rem);
+      padding: clamp(1rem, 5vw, 2rem);
+    }
+
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3rem); }
+    p { line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      padding-top: 1rem;
+      border-top: 1px solid #dee2e6;
+      font-family: system-ui, sans-serif;
+      font-size: 0.875rem;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+    }
+    @media (min-width: 540px) {
+      .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: .25rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    .home-link:focus-visible { outline: 3px solid #007189; outline-offset: 2px; }
+
+    #restart { padding: .55rem .85rem; background: #007189; color: #fff; }
+    #restart:hover { background: #005568; }
+
+    .card {
+      min-height: 4.5rem;
+      padding: .35rem;
+      background: #f1f3f5;
+      border-color: #dee2e6;
+      color: #007189;
+      font-size: clamp(1.15rem, 5vw, 1.75rem);
+    }
+
+    .card:not([aria-disabled="true"]):hover { background: #e1edf0; }
+    .card[aria-disabled="true"] { cursor: default; }
+    .card.flipped {
+      background: #fff;
+      border-color: #007189;
+      color: #212529;
+      font-size: .95rem;
+      overflow-wrap: anywhere;
+    }
+    .card.matched { background: #e0f1ed; border-color: #68988b; }
+    #status { margin: .75rem 0 .25rem; font-weight: 700; }
+    #fact { margin: 0 0 .75rem; font-style: italic; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .75rem;
+      padding-top: .75rem;
+      border-top: 1px solid #dee2e6;
+    }
+    .home-link {
+      color: #007189;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Resume Match</h1>
+    <p>Flip two cards at a time to find all six resume pairs. Think “City Library” and “Library Assistant.” Each correct match reveals a fact from my resume.</p>
+    <div class="controls">
+      <strong>Moves <span id="moves">0</span></strong>
+      <strong>Pairs <span id="pairs">0</span>/<span id="total-pairs">6</span></strong>
+    </div>
+    <div class="board" id="board" role="group" aria-label="Memory cards"></div>
+    <div role="status">
+      <p id="status"></p>
+      <p id="fact" hidden></p>
+    </div>
+    <div class="actions">
+      <button id="restart" type="button">Play again</button>
+      <a class="home-link" href="index.html">Back to résumé</a>
+    </div>
+  </main>
+
+  <script>
+    const resumePairs = [
+      ['BYU', 'Economics & Math', 'I’m double majoring in Economics and Mathematics.'],
+      ['Heritage RLC', 'Life Coach', 'I coach neurodiverse teens and plan activities to help them build skills.'],
+      ['CVO', 'Sales Rep', 'I closed more than 50 contracts as a door-to-door salesperson.'],
+      ['Sweeteez Sweets', 'Shift Supervisor', 'I supervised shifts and trained new team members at the bakery.'],
+      ['Eagle Scout', '$10,000+ raised', 'I raised and contributed more than $10,000 in supplies for foster children.'],
+      ['German', 'C1–C2 fluency', 'I lived in Germany for more than 22 months.']
+    ];
+    const board = document.querySelector('#board');
+    const moveCount = document.querySelector('#moves');
+    const pairCount = document.querySelector('#pairs');
+    const gameStatus = document.querySelector('#status');
+    const latestFact = document.querySelector('#fact');
+    document.querySelector('#total-pairs').textContent = resumePairs.length;
+    let firstCard = null;
+    let flipBack = null;
+    let moves = 0;
+    let pairs = 0;
+
+    function showCard(card, faceUp) {
+      card.classList.toggle('flipped', faceUp);
+      card.textContent = faceUp ? card.dataset.label : '?';
+      card.setAttribute('aria-label', faceUp
+        ? `Card ${card.dataset.position}, ${card.dataset.label}`
+        : `Card ${card.dataset.position}, face down`);
+      card.setAttribute('aria-disabled', String(faceUp));
+    }
+
+    function flipCard(card) {
+      if (flipBack !== null || card.getAttribute('aria-disabled') === 'true') return;
+
+      showCard(card, true);
+      if (!firstCard) {
+        firstCard = card;
+        gameStatus.textContent = 'Pick another card.';
+        return;
+      }
+
+      moves += 1;
+      moveCount.textContent = moves;
+      const previousCard = firstCard;
+      firstCard = null;
+
+      if (previousCard.dataset.pair === card.dataset.pair) {
+        for (const match of [previousCard, card]) {
+          match.classList.add('matched');
+          match.setAttribute('aria-label', `${match.getAttribute('aria-label')}, matched`);
+        }
+        pairs += 1;
+        pairCount.textContent = pairs;
+        latestFact.textContent = resumePairs[card.dataset.pair][2];
+        latestFact.hidden = false;
+        gameStatus.textContent = pairs === resumePairs.length
+          ? `You matched all six pairs in ${moves} moves. Thanks for getting to know me!`
+          : 'Match!';
+        return;
+      }
+
+      gameStatus.textContent = 'Try another pair.';
+      flipBack = setTimeout(() => {
+        showCard(previousCard, false);
+        showCard(card, false);
+        flipBack = null;
+      }, 1400);
+    }
+
+    function startGame() {
+      clearTimeout(flipBack);
+      flipBack = null;
+      firstCard = null;
+      moves = 0;
+      pairs = 0;
+      moveCount.textContent = moves;
+      pairCount.textContent = pairs;
+      latestFact.hidden = true;
+      latestFact.textContent = '';
+      gameStatus.textContent = 'Pick any card to start.';
+
+      const deck = resumePairs.flatMap(([item, answer], pair) => [
+        { label: item, pair },
+        { label: answer, pair }
+      ]);
+      for (let i = deck.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      board.replaceChildren(...deck.map(({ label, pair }, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'card';
+        card.dataset.label = label;
+        card.dataset.pair = pair;
+        card.dataset.position = index + 1;
+        showCard(card, false);
+        card.addEventListener('click', () => flipCard(card));
+        return card;
+      }));
+    }
+
+    document.querySelector('#restart').addEventListener('click', startGame);
+    startGame();
+  </script>
+</body>
+</html>
